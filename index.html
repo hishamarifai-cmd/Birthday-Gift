@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Congrats</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      image-rendering: pixelated;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+
+    .wrap {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      z-index: 10;
+    }
+
+    .pixel-card {
+      padding: 28px 34px;
+      background: #ffffff;
+      border: 4px solid #000000;
+      box-shadow:
+        6px 6px 0 #000000,
+        12px 12px 0 rgba(0,0,0,0.15);
+      filter: blur(0.3px);
+    }
+
+    .pixel-text {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #000000;
+      text-align: center;
+      text-transform: uppercase;
+      text-shadow:
+        2px 0 #00ffff,
+       -2px 0 #ff00ff;
+    }
+
+    @media (max-width: 600px) {
+      .pixel-text { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
+    <div class="pixel-card">
+      <div class="pixel-text">Congrats! You won two Soapkills tickets!</div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = Math.floor(window.innerWidth / 4);
+      canvas.height = Math.floor(window.innerHeight / 4);
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Pixel {
+      constructor() {
+        this.reset(true);
+      }
+      reset(initial = false) {
+        this.x = Math.floor(Math.random() * canvas.width);
+        this.y = initial ? Math.floor(Math.random() * canvas.height) : -2;
+        this.size = 1;
+        this.speed = Math.random() * 0.6 + 0.4;
+        const colors = ['#000000', '#00ffff', '#ff00ff'];
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+      update() {
+        this.y += this.speed;
+        if (this.y > canvas.height + 2) this.reset();
+      }
+      draw() {
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+      }
+    }
+
+    const pixels = Array.from({ length: 900 }, () => new Pixel());
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pixels.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
